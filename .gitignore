@@ -8,3 +8,6 @@
 **/.pytest_cache/
 **/.venv/
 **/dist/
+/issues.txt
+/implementation.md
+/external.md

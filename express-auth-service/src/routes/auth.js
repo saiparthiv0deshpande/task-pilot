@@ -181,6 +181,7 @@ router.post('/register', async (req, res) => {
     await sendVerification(user);
     return res.status(201).json({ message: 'Check your email for a verification link' });
   } catch (error) {
+    //race condition handling.
     if (error.code === 11000) return res.status(409).json({ message: 'An account already uses this email' });
     throw error;
   }
@@ -226,7 +227,7 @@ router.post('/resend-verification', async (req, res) => {
 
 router.post('/forgot-password', async (req, res) => {
   const email = normalizedEmail(req.body?.email);
-  const user = await User.findOne({ email, passwordHash: { $exists: true }, emailVerifiedAt: { $exists: true } });
+  const user = await User.findOne({ email });
   if (user) await sendPasswordReset(user);
   return res.json({ message: 'If an eligible account exists, password reset instructions have been sent' });
 });
