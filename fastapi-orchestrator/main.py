@@ -1,6 +1,7 @@
 import asyncio
 import os
 import re
+import traceback
 import urllib.parse
 import uuid
 from contextlib import AsyncExitStack
@@ -511,8 +512,18 @@ async def chat(req: ChatRequest, user: dict = Depends(get_current_user)):
     except HTTPException:
         raise
     except Exception as error:
-        print(f"Chat request failed: {type(error).__name__}")
-        raise HTTPException(status_code=502, detail="The assistant could not complete this request")
+        traceback.print_exc()
+        message = error_message(error)
+        print(f"Chat request failed: {message}", flush=True)
+        raise HTTPException(status_code=502, detail=message)
+
+
+def error_message(error: BaseException) -> str:
+    # MCP sessions wrap failures in exception groups; report the underlying errors.
+    nested = getattr(error, "exceptions", None)
+    if nested:
+        return "; ".join(error_message(item) for item in nested)
+    return str(error) or type(error).__name__
 
 
 if __name__ == "__main__":
